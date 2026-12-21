@@ -290,6 +290,8 @@ final class PolishPanelController: NSObject, NSWindowDelegate {
         removeShortcuts()
         let keys: [(Int, String)] = [
             (kVK_ANSI_1, "1"), (kVK_ANSI_2, "2"), (kVK_ANSI_3, "3"),
+            (kVK_ANSI_4, "4"), (kVK_ANSI_5, "5"), (kVK_ANSI_6, "6"),
+            (kVK_ANSI_7, "7"), (kVK_ANSI_8, "8"), (kVK_ANSI_9, "9"),
             (kVK_Escape, "escape"), (kVK_Return, "return"),
             (kVK_UpArrow, "up"), (kVK_DownArrow, "down"),
             (kVK_ANSI_C, "c"), (kVK_ANSI_R, "r"), (kVK_ANSI_O, "o"),
@@ -301,8 +303,8 @@ final class PolishPanelController: NSObject, NSWindowDelegate {
                 shortcutKeys.append(hotKey)
             }
         }
-        for number in 1...3 {
-            let codes = [kVK_ANSI_1, kVK_ANSI_2, kVK_ANSI_3]
+        for number in 1...9 {
+            let codes = [kVK_ANSI_1, kVK_ANSI_2, kVK_ANSI_3, kVK_ANSI_4, kVK_ANSI_5, kVK_ANSI_6, kVK_ANSI_7, kVK_ANSI_8, kVK_ANSI_9]
             if let hotKey = GlobalHotKey(keyCode: UInt32(codes[number - 1]), modifiers: UInt32(cmdKey), handler: { [weak self] in
                 self?.handleShortcut("cmd\(number)")
             }) {
@@ -383,6 +385,7 @@ struct PolishPanelView: View {
 
     var body: some View {
         // Scrolls only when the content is taller than the screen allows the panel to grow.
+        ScrollViewReader { proxy in
         ScrollView(.vertical) {
         VStack(alignment: .leading, spacing: 10) {
                 header
@@ -418,6 +421,14 @@ struct PolishPanelView: View {
         )
         .onPreferenceChange(ContentHeightKey.self) { height in
             onHeightChange(height)
+        }
+        }
+        .onChange(of: model.highlighted) { _, index in
+            if model.options.indices.contains(index) {
+                withAnimation(.easeOut(duration: 0.15)) {
+                    proxy.scrollTo(model.options[index].id, anchor: .center)
+                }
+            }
         }
         }
         .frame(width: 460, alignment: .top)
@@ -491,6 +502,7 @@ struct PolishPanelView: View {
                         copy: { copy(option) },
                         hover: { model.highlighted = index }
                     )
+                    .id(option.id)
                 }
             }
         case .error(let message):
@@ -525,7 +537,7 @@ struct PolishPanelView: View {
     private var footer: some View {
         HStack(spacing: 12) {
             if case .options = model.state {
-                hint("1–3", "Copy version")
+                hint(numberHint, "Copy version")
                 hint("R", "Again")
                 Text("then paste with ⌘V")
             }
@@ -534,6 +546,13 @@ struct PolishPanelView: View {
         }
         .font(.system(size: 11))
         .foregroundStyle(.secondary)
+    }
+
+    private var numberHint: String {
+        let count = min(model.options.count, 9)
+        if count <= 1 { return "1" }
+        if model.options.count > 9 { return "1–9 or ↑↓" }
+        return "1–\(count)"
     }
 
     private func hint(_ key: String, _ label: String) -> some View {

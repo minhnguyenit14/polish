@@ -15,6 +15,33 @@ It works through copy and paste, so it needs no Accessibility permission. Your t
 4. Press **1**, **2**, or **3**, or click a version. Polish copies that version to the clipboard and confirms: “Copied. Press ⌘V to paste it.”
 5. Press **⌘V** to paste the polished version. If the original text is still selected, the paste replaces it.
 
+## Tones
+
+Click the Polish icon in the menu bar and choose **Tones…**.
+
+Each tone has two parts:
+
+- **Name**: the label shown above that version in the panel, such as “Professional”.
+- **Description**: the instruction sent to Apple Intelligence that says how to write that version.
+
+The three default tones use these descriptions:
+
+| Name | Description |
+|---|---|
+| Clear | The draft proofread: fix every spelling, grammar, capitalization, and punctuation error, including capital letters at the start of each sentence. Keep the writer's wording, tone, and greeting. |
+| Professional | A polite, professional version suitable for sending to a client. Courteous and confident, with complete sentences. Do not make it stiff or overly formal. |
+| Concise | A shorter version that keeps every important point and the original meaning. It must still be grammatical, polite, and natural to read. |
+
+In the Tones window:
+
+- Click **+** to add a tone, then edit its name and description.
+- Select a tone and click **−** to delete it.
+- Use the checkbox beside a tone to show or hide it in the panel.
+- Use the up and down arrows to change the order of the tones.
+- Click **Restore Defaults** to return to Clear, Professional, and Concise.
+
+Changes are saved automatically. Polish generates the tones in groups of three, so more tones take longer. Number keys **1** to **9** copy the matching option. For options after 9, use the arrow keys and **Return**, or click the option.
+
 ## Change the shortcut
 
 The default shortcut is **⌃⌥P**. To change it, click the Polish icon in the menu bar and choose **Change Shortcut…**. Click the current shortcut, then press the new key combination. Include **⌃**, **⌥**, or **⌘**, or use a function key such as **F6**. Press **Esc** to cancel recording. **Restore Default** returns to **⌃⌥P**.

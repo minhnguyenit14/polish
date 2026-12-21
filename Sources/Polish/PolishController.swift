@@ -58,7 +58,7 @@ final class PolishController {
         panel.showLoading()
         generationTask = Task { @MainActor in
             do {
-                let options = try await Polisher.polish(text)
+                let options = try await Polisher.polish(text, tones: ToneStore.activeTones())
                 guard !Task.isCancelled, currentRequest == requestID else { return }
                 panel.show(options: options)
             } catch {

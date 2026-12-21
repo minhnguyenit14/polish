@@ -11,6 +11,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var shortcutMenuItem: NSMenuItem?
     private var shortcut = Shortcut.load()
     private let shortcutSettings = ShortcutSettingsWindowController()
+    private let toneSettings = ToneSettingsWindowController()
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
@@ -28,6 +29,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         changeShortcut.target = self
         shortcutMenuItem = changeShortcut
         menu.addItem(changeShortcut)
+
+        let tones = NSMenuItem(title: "Tones…", action: #selector(openToneSettings), keyEquivalent: "")
+        tones.target = self
+        menu.addItem(tones)
 
         menu.addItem(.separator())
 
@@ -103,6 +108,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             polishMenuItem?.keyEquivalent = ""
         }
         polishMenuItem?.title = shortcut.keyLabel.count == 1 ? "Polish Clipboard" : "Polish Clipboard (\(shortcut.display))"
+    }
+
+    @objc private func openToneSettings() {
+        toneSettings.show()
     }
 
     @objc private func openShortcutSettings() {
