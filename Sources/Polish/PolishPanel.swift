@@ -26,9 +26,10 @@ final class PanelModel: ObservableObject {
 
 final class KeyPanel: NSPanel {
     var onKey: ((NSEvent) -> Bool)?
+    var canBecomeMainPanel = false
 
     override var canBecomeKey: Bool { true }
-    override var canBecomeMain: Bool { false }
+    override var canBecomeMain: Bool { canBecomeMainPanel }
 
     override func keyDown(with event: NSEvent) {
         if onKey?(event) == true { return }

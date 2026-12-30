@@ -50,6 +50,12 @@ final class PolishController {
         panel.showMessage(message, anchor: NSEvent.mouseLocation)
     }
 
+    func hide() {
+        generationTask?.cancel()
+        confirmationTask?.cancel()
+        panel.hide()
+    }
+
     private func generate() {
         generationTask?.cancel()
         requestID += 1

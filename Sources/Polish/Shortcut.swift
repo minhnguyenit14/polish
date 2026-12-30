@@ -1,27 +1,59 @@
 import AppKit
 import Carbon
 
+enum ShortcutRole: String {
+    case polish
+    case translate
+
+    var `default`: Shortcut {
+        switch self {
+        case .polish:
+            Shortcut(keyCode: UInt32(kVK_ANSI_P), modifiers: UInt32(controlKey | optionKey), keyLabel: "P")
+        case .translate:
+            Shortcut(keyCode: UInt32(kVK_ANSI_T), modifiers: UInt32(controlKey | optionKey), keyLabel: "T")
+        }
+    }
+
+    /// Polish keeps the original keys so an existing shortcut is preserved.
+    var keyPrefix: String {
+        switch self {
+        case .polish: "shortcut"
+        case .translate: "translate.shortcut"
+        }
+    }
+
+    var windowTitle: String {
+        switch self {
+        case .polish: "Polish Shortcut"
+        case .translate: "Translate Shortcut"
+        }
+    }
+
+    var prompt: String {
+        switch self {
+        case .polish: "Shortcut to polish the copied text"
+        case .translate: "Shortcut to translate the copied text"
+        }
+    }
+}
+
 struct Shortcut: Equatable {
     var keyCode: UInt32
     /// Carbon modifier flags: cmdKey, optionKey, controlKey, shiftKey.
     var modifiers: UInt32
     var keyLabel: String
 
-    static let `default` = Shortcut(
-        keyCode: UInt32(kVK_ANSI_P),
-        modifiers: UInt32(controlKey | optionKey),
-        keyLabel: "P"
-    )
+    static let `default` = ShortcutRole.polish.default
+    static let translateDefault = ShortcutRole.translate.default
 
-    private static let keyCodeKey = "shortcut.keyCode"
-    private static let modifiersKey = "shortcut.modifiers"
-    private static let labelKey = "shortcut.keyLabel"
-
-    static func load() -> Shortcut {
+    static func load(_ role: ShortcutRole = .polish) -> Shortcut {
         let defaults = UserDefaults.standard
+        let keyCodeKey = "\(role.keyPrefix).keyCode"
+        let modifiersKey = "\(role.keyPrefix).modifiers"
+        let labelKey = "\(role.keyPrefix).keyLabel"
         guard defaults.object(forKey: keyCodeKey) != nil,
               let label = defaults.string(forKey: labelKey) else {
-            return .default
+            return role.default
         }
         return Shortcut(
             keyCode: UInt32(defaults.integer(forKey: keyCodeKey)),
@@ -30,11 +62,15 @@ struct Shortcut: Equatable {
         )
     }
 
-    func save() {
+    func save(_ role: ShortcutRole = .polish) {
         let defaults = UserDefaults.standard
-        defaults.set(Int(keyCode), forKey: Self.keyCodeKey)
-        defaults.set(Int(modifiers), forKey: Self.modifiersKey)
-        defaults.set(keyLabel, forKey: Self.labelKey)
+        defaults.set(Int(keyCode), forKey: "\(role.keyPrefix).keyCode")
+        defaults.set(Int(modifiers), forKey: "\(role.keyPrefix).modifiers")
+        defaults.set(keyLabel, forKey: "\(role.keyPrefix).keyLabel")
+    }
+
+    func matches(_ other: Shortcut) -> Bool {
+        keyCode == other.keyCode && modifiers == other.modifiers
     }
 
     var display: String {
@@ -113,12 +149,21 @@ final class ShortcutSettingsWindowController: NSObject, NSWindowDelegate {
     var onChange: ((Shortcut) -> Bool)?
     var onRecordingChanged: ((Bool) -> Void)?
     var currentShortcut: () -> Shortcut = { .default }
+    var reservedShortcut: () -> Shortcut? = { nil }
+    var reservedAction = "the other feature"
 
+    private let role: ShortcutRole
     private var window: NSWindow?
     private var recorderButton: NSButton!
     private var statusLabel: NSTextField!
     private var monitor: Any?
     private var isRecording = false
+
+    init(role: ShortcutRole = .polish) {
+        self.role = role
+        super.init()
+        currentShortcut = { role.default }
+    }
 
     func show() {
         if window == nil {
@@ -142,12 +187,12 @@ final class ShortcutSettingsWindowController: NSObject, NSWindowDelegate {
             backing: .buffered,
             defer: false
         )
-        window.title = "Polish Shortcut"
+        window.title = role.windowTitle
         window.isReleasedWhenClosed = false
         window.delegate = self
         window.level = .floating
 
-        let title = NSTextField(labelWithString: "Shortcut to polish the copied text")
+        let title = NSTextField(labelWithString: role.prompt)
         title.font = .systemFont(ofSize: 13, weight: .semibold)
 
         recorderButton = NSButton(title: "", target: self, action: #selector(toggleRecording))
@@ -164,7 +209,7 @@ final class ShortcutSettingsWindowController: NSObject, NSWindowDelegate {
         statusLabel.font = .systemFont(ofSize: 11)
         statusLabel.textColor = .systemRed
 
-        let reset = NSButton(title: "Restore Default (⌃⌥P)", target: self, action: #selector(restoreDefault))
+        let reset = NSButton(title: "Restore Default (\(role.default.display))", target: self, action: #selector(restoreDefault))
         reset.bezelStyle = .rounded
 
         let stack = NSStackView(views: [title, recorderButton, hint, statusLabel, reset])
@@ -244,6 +289,11 @@ final class ShortcutSettingsWindowController: NSObject, NSWindowDelegate {
     }
 
     private func apply(_ shortcut: Shortcut) {
+        if let reserved = reservedShortcut(), shortcut.matches(reserved) {
+            statusLabel.textColor = .systemRed
+            statusLabel.stringValue = "\(shortcut.display) is already used to \(reservedAction). Choose a different shortcut."
+            return
+        }
         if onChange?(shortcut) == true {
             stopRecording()
             statusLabel.textColor = .secondaryLabelColor
@@ -257,6 +307,6 @@ final class ShortcutSettingsWindowController: NSObject, NSWindowDelegate {
 
     @objc private func restoreDefault() {
         stopRecording()
-        apply(.default)
+        apply(role.default)
     }
 }

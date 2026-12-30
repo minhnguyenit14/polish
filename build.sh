@@ -17,6 +17,8 @@ swiftc \
   -framework Carbon \
   -framework FoundationModels \
   -framework ServiceManagement \
+  -framework Translation \
+  -framework NaturalLanguage \
   -o "$CONTENTS/MacOS/Polish" \
   "$ROOT"/Sources/Polish/*.swift
 

@@ -2,6 +2,8 @@
 
 A macOS menu-bar tool that rewrites text with Apple Intelligence, on your Mac. It is meant for quick replies to clients in any app or website. It shows up to three versions, and you choose one.
 
+It also translates copied text on your Mac. Translation does not need Apple Intelligence.
+
 It works through copy and paste, so it needs no Accessibility permission. Your text stays on the Mac. The app has no account, no API key, and no server.
 
 ## Use it
@@ -42,11 +44,28 @@ In the Tones window:
 
 Changes are saved automatically. Polish generates the tones in groups of three, so more tones take longer. Number keys **1** to **9** copy the matching option. For options after 9, use the arrow keys and **Return**, or click the option.
 
+## Translate text
+
+1. Select the text and press **⌘C** to copy it.
+2. Press **⌃⌥T** (Control + Option + T). You can also choose **Translate Clipboard** from the menu-bar icon.
+3. A panel appears next to the pointer. The original text is already filled in, and you can edit it. The translation appears below it.
+4. Choose the target language from the menu. The first time, Polish uses your Mac’s preferred language, or English if the copied text is already in that language. After that, it remembers the last target language you chose.
+5. Press **Return**, or click **Copy translation**. If you are editing the original text, press **⌘Return** to copy. Polish confirms: “Copied. Press ⌘V to paste it.”
+6. Press **⌘V** to paste the translation.
+
+Use the swap button to reverse the languages. Press **⌘R** to translate again. The panel stays on top when you switch to another window. Press **Esc** or click the close button to close it.
+
+If a language is supported but not downloaded yet, macOS asks for permission to download it. The panel stays open while that prompt is up.
+
+You can also select text, right-click it, and choose **Services › Translate Text**.
+
 ## Change the shortcut
 
 The default shortcut is **⌃⌥P**. To change it, click the Polish icon in the menu bar and choose **Change Shortcut…**. Click the current shortcut, then press the new key combination. Include **⌃**, **⌥**, or **⌘**, or use a function key such as **F6**. Press **Esc** to cancel recording. **Restore Default** returns to **⌃⌥P**.
 
-Polish remembers the shortcut after you quit. If macOS or another app already uses the combination, Polish keeps your previous shortcut and asks you to choose another one.
+The default translate shortcut is **⌃⌥T**. Change it with **Change Translate Shortcut…**. The polish and translate shortcuts cannot be the same.
+
+Polish remembers the shortcuts after you quit. If macOS or another app already uses the combination, Polish keeps your previous shortcut and asks you to choose another one.
 
 You can also select text, right-click it, and choose **Services › Polish Text**. This sends the selected text to Polish without copying it first.
 
@@ -65,8 +84,9 @@ The tool keeps names, numbers, dates, prices, and links as you wrote them, and i
 
 ## Requirements
 
-- macOS 26 or later on a Mac that supports Apple Intelligence
-- Apple Intelligence turned on in **System Settings › Apple Intelligence & Siri**
+- macOS 26 or later
+- Apple Intelligence turned on in **System Settings › Apple Intelligence & Siri** to polish text
+- Translation works on the Mac without Apple Intelligence. The first time you use a language, macOS may ask to download it.
 
 ## Build and run
 
